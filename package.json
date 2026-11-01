@@ -1,0 +1,9 @@
+{
+  "name": "claude-tree",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "typecheck": "pnpm -r typecheck"
+  }
+}
