@@ -4,8 +4,9 @@ import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Conversation, NodeStatus, Role, TreeNode } from '@claude-tree/shared';
 
-const dbPath = resolve(import.meta.dirname, '../../../data/claude-tree.db');
-mkdirSync(dirname(dbPath), { recursive: true });
+// 保存先。テストでは CLAUDE_TREE_DB=:memory:（メモリ上の使い捨て DB）を指定し、本物のデータに触れない
+const dbPath = process.env.CLAUDE_TREE_DB ?? resolve(import.meta.dirname, '../../../data/claude-tree.db');
+if (dbPath !== ':memory:') mkdirSync(dirname(dbPath), { recursive: true });
 
 const db = new DatabaseSync(dbPath);
 db.exec(`
