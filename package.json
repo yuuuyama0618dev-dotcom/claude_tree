@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "dev:fake": "pnpm -r --parallel --filter ./apps/* dev:fake",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome check .",
     "fix": "biome check --write .",

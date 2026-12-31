@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:fake": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc --noEmit"
   },
