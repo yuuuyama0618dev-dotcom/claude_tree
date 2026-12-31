@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Tree 開発の進み具合</title>
+<!--
+  AI 向けの更新メモ：
+  - 作業の区切り（ステップの完了など）ごとに、このファイルを更新する
+  - 更新する場所：①最終更新日 ②ロードマップの状態 ③全体像の図の色分け ④「今回やったこと」 ⑤ADR一覧 ⑥次にやること
+  - 「今回やったこと」は、新しいものを上に追記する（古い記録は消さない）
+  - 外部の CSS・JS・画像は読み込まない（このファイル1つで表示できるようにする）
+-->
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1f2328;
+    --sub: #59636e;
+    --line: #d0d7de;
+    --existing: #eef1f4;
+    --new: #fff4e5;
+    --new-line: #e8590c;
+    --ok: #1a7f37;
+    --ok-bg: #e6f4ea;
+    --next: #0969da;
+    --next-bg: #ddf4ff;
+    --plan: #8c959f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    line-height: 1.7;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  header h1 { margin: 0; font-size: 28px; }
+  header p { margin: 4px 0 0; color: var(--sub); }
+  .now {
+    display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 999px;
+    background: var(--ok-bg); color: var(--ok); font-weight: bold;
+  }
+  section { margin-top: 40px; }
+  h2 { font-size: 21px; margin: 0 0 4px; padding-left: 10px; border-left: 5px solid var(--new-line); }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: inherit; }
+
+  /* ロードマップ */
+  .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .step { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .step.done { border: 2px solid var(--ok); }
+  .step.next { border: 2px solid var(--next); }
+  .step.plan { border: 2px dashed var(--line); }
+  .step h3 { margin: 6px 0 8px; font-size: 16px; }
+  .step ul { margin: 0; padding-left: 0; list-style: none; font-size: 14px; }
+  .step li::before { content: "・"; color: var(--plan); }
+  .step.done li::before { content: "✓ "; color: var(--ok); font-weight: bold; }
+  .pill { font-size: 12px; font-weight: bold; padding: 2px 10px; border-radius: 999px; }
+  .done .pill { background: var(--ok-bg); color: var(--ok); }
+  .next .pill { background: var(--next-bg); color: var(--next); }
+  .plan .pill { background: var(--existing); color: var(--sub); }
+  .step:not(:last-child)::after {
+    content: "▶"; position: absolute; right: -13px; top: 50%; transform: translateY(-50%);
+    color: var(--plan); font-size: 12px;
+  }
+
+  /* 凡例 */
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 22px; height: 14px; border-radius: 4px; display: inline-block; }
+  .sw.existing { background: var(--existing); border: 1px solid #c9ced6; }
+  .sw.new { background: var(--new); border: 2px solid var(--new-line); }
+  .sw.plan { border: 2px dashed var(--plan); }
+  .sw.ok { background: var(--ok-bg); border: 1px solid var(--ok); }
+
+  /* 数字 */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .stat .label { color: var(--sub); font-size: 14px; }
+  .stat .value { font-size: 26px; font-weight: bold; }
+  .stat .value small { font-size: 15px; color: var(--sub); font-weight: normal; }
+
+  /* 記録 */
+  .log { border-left: 3px solid var(--line); padding-left: 18px; }
+  .entry h3 { margin: 0 0 8px; font-size: 17px; }
+  .entry .date { color: var(--sub); font-size: 14px; font-weight: normal; margin-left: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--existing); font-weight: bold; white-space: nowrap; }
+  code { background: var(--existing); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  a { color: var(--next); }
+  dl.glossary { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; font-size: 14px; }
+  dl.glossary dt { font-weight: bold; }
+  dl.glossary dd { margin: 0; color: var(--sub); }
+
+  @media (max-width: 760px) {
+    .roadmap, .stats { grid-template-columns: 1fr; }
+    .step:not(:last-child)::after { content: "▼"; right: 50%; top: auto; bottom: -16px; transform: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Claude Tree 開発の進み具合</h1>
+  <p>AI 駆動開発で拡張していく過程の記録です。最終更新：2026-12-31</p>
+  <span class="now">現在地：ステップ0「土台づくり」完了</span>
+</header>
+
+<!-- ① ロードマップ -->
+<section>
+  <h2>ロードマップ：今どこにいる？</h2>
+  <p class="lead">まず AI が自分の作業を確かめられる仕組みを整え（ステップ0〜2）、そのあと機能を作ります（ステップ3）。</p>
+  <div class="roadmap">
+    <div class="step done">
+      <span class="pill">完了</span>
+      <h3>ステップ0：土台</h3>
+      <ul>
+        <li>AI 向けのルール（CLAUDE.md）</li>
+        <li>まとめてチェック（pnpm check）</li>
+        <li>テスト 25 個</li>
+        <li>Git ルール・ADR・この進捗ページ</li>
+      </ul>
+    </div>
+    <div class="step next">
+      <span class="pill">次</span>
+      <h3>ステップ1：動作確認の自動化</h3>
+      <ul>
+        <li>偽物の AI（FakeProvider）</li>
+        <li>サーバー全体のテスト</li>
+        <li>画面の自動テスト</li>
+        <li>自動チェックの仕掛け（hooks）</li>
+      </ul>
+    </div>
+    <div class="step plan">
+      <span class="pill">予定</span>
+      <h3>ステップ2：並行作業の準備</h3>
+      <ul>
+        <li>仕様書のテンプレート</li>
+        <li>AI を複数同時に動かす手順</li>
+        <li>GitHub の自動チェック（CI）</li>
+      </ul>
+    </div>
+    <div class="step plan">
+      <span class="pill">予定</span>
+      <h3>ステップ3：機能開発</h3>
+      <ul>
+        <li>プロジェクト機能</li>
+        <li>プロジェクト内で文脈を共有</li>
+        <li>Claude Code への引き継ぎ</li>
+        <li>一般的なチャットの機能</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ② 全体像 -->
+<section>
+  <h2>全体像：アプリのどこを開発したか</h2>
+  <p class="lead">四角が1つのファイル（または部品）です。色で、今回触った部分と、これから作る部分を区別しています。</p>
+  <div class="legend">
+    <span><i class="sw existing"></i>もともとあるもの</span>
+    <span><i class="sw new"></i>今回追加・変更したもの</span>
+    <span><i class="sw ok"></i>✓ テストで確かめられるようになった</span>
+    <span><i class="sw plan"></i>これから作るもの</span>
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 1000 560" role="img" aria-label="Claude Tree の全体構成図">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#59636e"/>
+        </marker>
+      </defs>
+      <style>
+        .group { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.5; }
+        .gtitle { font-size: 15px; font-weight: bold; fill: #1f2328; }
+        .gsub { font-size: 12px; fill: #59636e; }
+        .box { fill: #eef1f4; stroke: #c9ced6; }
+        .box.new { fill: #fff4e5; stroke: #e8590c; stroke-width: 2; }
+        .box.plan { fill: none; stroke: #8c959f; stroke-width: 1.5; stroke-dasharray: 6 4; }
+        .name { font-size: 13px; font-weight: bold; fill: #1f2328; }
+        .desc { font-size: 11.5px; fill: #59636e; }
+        .tag { fill: #e6f4ea; stroke: #1a7f37; }
+        .tagt { font-size: 11px; fill: #1a7f37; font-weight: bold; }
+        .flow { stroke: #59636e; stroke-width: 1.5; fill: none; }
+        .flow.dash { stroke-dasharray: 4 4; }
+        .flowt { font-size: 11px; fill: #59636e; }
+        .chip { fill: #fff4e5; stroke: #e8590c; stroke-width: 1.5; }
+        .chip.plan { fill: none; stroke: #8c959f; stroke-dasharray: 6 4; }
+        .chipt { font-size: 12px; fill: #1f2328; }
+        .rowt { font-size: 12px; fill: #59636e; font-weight: bold; }
+      </style>
+
+      <!-- 画面 -->
+      <rect class="group" x="20" y="30" width="280" height="340" rx="12"/>
+      <text class="gtitle" x="40" y="56">画面（apps/web）</text>
+      <text class="gsub" x="40" y="72">ブラウザで動く部分</text>
+
+      <rect class="box" x="40" y="84" width="240" height="46" rx="8"/>
+      <text class="name" x="54" y="103">App.tsx</text>
+      <text class="desc" x="54" y="120">画面全体の組み立て</text>
+
+      <rect class="box" x="40" y="138" width="240" height="46" rx="8"/>
+      <text class="name" x="54" y="157">TreeView.tsx</text>
+      <text class="desc" x="54" y="174">左側の会話ツリー</text>
+
+      <rect class="box" x="40" y="192" width="240" height="46" rx="8"/>
+      <text class="name" x="54" y="211">ChatView.tsx</text>
+      <text class="desc" x="54" y="228">右側のチャット欄</text>
+
+      <rect class="box" x="40" y="246" width="240" height="46" rx="8"/>
+      <text class="name" x="54" y="265">store.ts</text>
+      <text class="desc" x="54" y="282">画面の状態を管理</text>
+
+      <rect class="box" x="40" y="300" width="240" height="46" rx="8"/>
+      <text class="name" x="54" y="319">lib/tree・markdown</text>
+      <text class="desc" x="54" y="336">ツリー操作・MD 出力</text>
+      <rect class="tag" x="208" y="314" width="62" height="18" rx="9"/>
+      <text class="tagt" x="239" y="327" text-anchor="middle">✓ テスト</text>
+
+      <!-- 画面 → サーバー -->
+      <path class="flow" d="M300 200 L378 200" marker-end="url(#arrow)"/>
+      <text class="flowt" x="339" y="186" text-anchor="middle">依頼</text>
+      <path class="flow" d="M380 230 L302 230" marker-end="url(#arrow)"/>
+      <text class="flowt" x="341" y="248" text-anchor="middle">回答を</text>
+      <text class="flowt" x="341" y="262" text-anchor="middle">少しずつ</text>
+
+      <!-- サーバー -->
+      <rect class="group" x="380" y="30" width="280" height="340" rx="12"/>
+      <text class="gtitle" x="400" y="56">サーバー（apps/server）</text>
+      <text class="gsub" x="400" y="72">自分の PC で動く部分</text>
+
+      <rect class="box" x="400" y="84" width="240" height="46" rx="8"/>
+      <text class="name" x="414" y="103">index.ts</text>
+      <text class="desc" x="414" y="120">画面からの依頼の受付窓口</text>
+
+      <rect class="box" x="400" y="138" width="240" height="46" rx="8"/>
+      <text class="name" x="414" y="157">generate.ts</text>
+      <text class="desc" x="414" y="174">回答を作る流れ（分岐・統合）</text>
+
+      <rect class="box" x="400" y="192" width="240" height="46" rx="8"/>
+      <text class="name" x="414" y="211">prompt.ts</text>
+      <text class="desc" x="414" y="228">Claude への指示文・要約の解析</text>
+      <rect class="tag" x="568" y="206" width="62" height="18" rx="9"/>
+      <text class="tagt" x="599" y="219" text-anchor="middle">✓ テスト</text>
+
+      <rect class="box new" x="400" y="246" width="240" height="46" rx="8"/>
+      <text class="name" x="414" y="265">db.ts</text>
+      <text class="desc" x="414" y="282">会話の保存（保存先を切替可能に）</text>
+      <rect class="tag" x="568" y="252" width="62" height="18" rx="9"/>
+      <text class="tagt" x="599" y="265" text-anchor="middle">✓ テスト</text>
+
+      <rect class="box" x="400" y="300" width="240" height="46" rx="8"/>
+      <text class="name" x="414" y="319">llm/claudeCli.ts</text>
+      <text class="desc" x="414" y="336">Claude Code CLI の呼び出し</text>
+
+      <!-- 右側 -->
+      <rect class="box" x="720" y="84" width="260" height="56" rx="8"/>
+      <text class="name" x="736" y="107">packages/shared</text>
+      <text class="desc" x="736" y="126">画面とサーバーの共通の「型」</text>
+      <path class="flow dash" d="M720 112 L662 112"/>
+      <text class="flowt" x="690" y="104" text-anchor="middle">共有</text>
+
+      <rect class="box" x="720" y="190" width="260" height="56" rx="8"/>
+      <text class="name" x="736" y="213">data/claude-tree.db</text>
+      <text class="desc" x="736" y="232">会話データ（AI は編集禁止）</text>
+      <path class="flow" d="M640 269 L718 224" marker-end="url(#arrow)"/>
+
+      <rect class="box" x="720" y="296" width="260" height="56" rx="8"/>
+      <text class="name" x="736" y="319">Claude Code CLI</text>
+      <text class="desc" x="736" y="338">回答を作る（Pro/Max の利用枠）</text>
+      <path class="flow" d="M640 323 L718 323" marker-end="url(#arrow)"/>
+
+      <!-- ハーネス -->
+      <rect class="group" x="20" y="396" width="960" height="152" rx="12"/>
+      <text class="gtitle" x="40" y="422">開発の仕組み（ハーネス）</text>
+      <text class="gsub" x="210" y="422">AI が自分で作業を確かめ、ルールを守るための道具</text>
+
+      <text class="rowt" x="40" y="450">今回追加</text>
+      <rect class="chip" x="40" y="458" width="100" height="30" rx="15"/>
+      <text class="chipt" x="90" y="478" text-anchor="middle">CLAUDE.md</text>
+      <rect class="chip" x="148" y="458" width="110" height="30" rx="15"/>
+      <text class="chipt" x="203" y="478" text-anchor="middle">pnpm check</text>
+      <rect class="chip" x="266" y="458" width="120" height="30" rx="15"/>
+      <text class="chipt" x="326" y="478" text-anchor="middle">Biome（書き方）</text>
+      <rect class="chip" x="394" y="458" width="125" height="30" rx="15"/>
+      <text class="chipt" x="456" y="478" text-anchor="middle">Vitest（テスト）</text>
+      <rect class="chip" x="527" y="458" width="90" height="30" rx="15"/>
+      <text class="chipt" x="572" y="478" text-anchor="middle">許可設定</text>
+      <rect class="chip" x="625" y="458" width="130" height="30" rx="15"/>
+      <text class="chipt" x="690" y="478" text-anchor="middle">ADR（決定の記録）</text>
+      <rect class="chip" x="763" y="458" width="90" height="30" rx="15"/>
+      <text class="chipt" x="808" y="478" text-anchor="middle">Git ルール</text>
+      <rect class="chip" x="861" y="458" width="100" height="30" rx="15"/>
+      <text class="chipt" x="911" y="478" text-anchor="middle">進捗ページ</text>
+
+      <text class="rowt" x="40" y="508">これから</text>
+      <rect class="chip plan" x="40" y="514" width="180" height="28" rx="14"/>
+      <text class="chipt" x="130" y="533" text-anchor="middle">偽物の AI（FakeProvider）</text>
+      <rect class="chip plan" x="228" y="514" width="130" height="28" rx="14"/>
+      <text class="chipt" x="293" y="533" text-anchor="middle">画面の自動テスト</text>
+      <rect class="chip plan" x="366" y="514" width="150" height="28" rx="14"/>
+      <text class="chipt" x="441" y="533" text-anchor="middle">自動チェック（hooks）</text>
+      <rect class="chip plan" x="524" y="514" width="130" height="28" rx="14"/>
+      <text class="chipt" x="589" y="533" text-anchor="middle">CI（GitHub）</text>
+      <rect class="chip plan" x="662" y="514" width="160" height="28" rx="14"/>
+      <text class="chipt" x="742" y="533" text-anchor="middle">並行作業（worktree）</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ③ AI の作業の流れ -->
+<section>
+  <h2>AI の作業の流れ</h2>
+  <p class="lead">ステップ0で、④の「まとめてチェック」ができるようになりました。失敗したら、AI は自分で③に戻って直します。</p>
+  <div class="card">
+    <svg viewBox="0 0 1000 230" role="img" aria-label="AI の作業の流れ">
+      <defs>
+        <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#59636e"/>
+        </marker>
+      </defs>
+      <style>
+        .wbox { fill: #eef1f4; stroke: #c9ced6; }
+        .wbox.new { fill: #fff4e5; stroke: #e8590c; stroke-width: 2; }
+        .wnum { font-size: 13px; font-weight: bold; fill: #e8590c; }
+        .wname { font-size: 14px; font-weight: bold; fill: #1f2328; }
+        .wdesc { font-size: 11.5px; fill: #59636e; }
+        .wflow { stroke: #59636e; stroke-width: 1.5; fill: none; }
+        .wloop { stroke: #e8590c; stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+        .wloopt { font-size: 12px; fill: #e8590c; font-weight: bold; }
+      </style>
+
+      <rect class="wbox" x="10" y="40" width="140" height="84" rx="10"/>
+      <text class="wnum" x="24" y="64">①</text>
+      <text class="wname" x="24" y="86">依頼</text>
+      <text class="wdesc" x="24" y="108">開発者が作業を頼む</text>
+      <path class="wflow" d="M150 82 L172 82" marker-end="url(#arrow2)"/>
+
+      <rect class="wbox new" x="174" y="40" width="140" height="84" rx="10"/>
+      <text class="wnum" x="188" y="64">②</text>
+      <text class="wname" x="188" y="86">ルールを読む</text>
+      <text class="wdesc" x="188" y="108">CLAUDE.md・ADR</text>
+      <path class="wflow" d="M314 82 L336 82" marker-end="url(#arrow2)"/>
+
+      <rect class="wbox" x="338" y="40" width="140" height="84" rx="10"/>
+      <text class="wnum" x="352" y="64">③</text>
+      <text class="wname" x="352" y="86">実装する</text>
+      <text class="wdesc" x="352" y="108">テストも一緒に書く</text>
+      <path class="wflow" d="M478 82 L500 82" marker-end="url(#arrow2)"/>
+
+      <rect class="wbox new" x="502" y="40" width="140" height="84" rx="10"/>
+      <text class="wnum" x="516" y="64">④</text>
+      <text class="wname" x="516" y="86">まとめてチェック</text>
+      <text class="wdesc" x="516" y="108">型・書き方・テスト</text>
+      <path class="wflow" d="M642 82 L664 82" marker-end="url(#arrow2)"/>
+
+      <rect class="wbox new" x="666" y="40" width="140" height="84" rx="10"/>
+      <text class="wnum" x="680" y="64">⑤</text>
+      <text class="wname" x="680" y="86">報告・記録</text>
+      <text class="wdesc" x="680" y="108">ADR・進捗ページ</text>
+      <path class="wflow" d="M806 82 L828 82" marker-end="url(#arrow2)"/>
+
+      <rect class="wbox new" x="830" y="40" width="160" height="84" rx="10"/>
+      <text class="wnum" x="844" y="64">⑥</text>
+      <text class="wname" x="844" y="86">コミット</text>
+      <text class="wdesc" x="844" y="108">作業用ブランチに記録</text>
+
+      <path class="wloop" d="M572 124 C572 190, 408 190, 408 128" marker-end="url(#arrow2)"/>
+      <text class="wloopt" x="490" y="208" text-anchor="middle">失敗したら、AI が自分で直す</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ④ 今回やったこと -->
+<section>
+  <h2>今回やったこと</h2>
+  <p class="lead">新しい記録が上に来ます。</p>
+
+  <div class="stats">
+    <div class="stat"><div class="label">自動のテスト</div><div class="value">0 → 25 <small>個</small></div></div>
+    <div class="stat"><div class="label">まとめてチェックする項目</div><div class="value">1 → 3 <small>（型・書き方・テスト）</small></div></div>
+    <div class="stat"><div class="label">決定の記録（ADR）</div><div class="value">0 → 6 <small>件</small></div></div>
+  </div>
+
+  <div class="log">
+    <div class="entry card">
+      <h3>ステップ0：土台づくり<span class="date">2026-12-31</span></h3>
+      <table>
+        <tr><th>やったこと</th><th>なぜ</th><th>どう確かめたか</th></tr>
+        <tr>
+          <td>AI 向けのルール（<code>CLAUDE.md</code>）を作成</td>
+          <td>毎回同じ説明をしなくても、AI がルールを守れるように。初学者向けに平易に説明することも明記</td>
+          <td>内容を開発者と確認</td>
+        </tr>
+        <tr>
+          <td><code>pnpm check</code> を作成（型・書き方・テストをまとめて確認）</td>
+          <td>AI が「壊していないか」を自分で確かめられるように</td>
+          <td>すべて合格</td>
+        </tr>
+        <tr>
+          <td>テストを 25 個追加（要約の解析、ツリー操作、Markdown 出力、データ保存）</td>
+          <td>中心になる処理が壊れたら、すぐ気づけるように</td>
+          <td>わざとバグを入れたら、テストが失敗して検出できた</td>
+        </tr>
+        <tr>
+          <td>会話データの保存先を切り替えられるように変更</td>
+          <td>テストが本物の会話を書き換えないように</td>
+          <td>テスト中はメモリ上の DB を使うことを確認</td>
+        </tr>
+        <tr>
+          <td>既存コード全体に、書式の自動修正をかけた</td>
+          <td>書き方をそろえ、今後の差分を読みやすくするため</td>
+          <td>サーバーの起動と画面のビルドが成功</td>
+        </tr>
+        <tr>
+          <td>許可設定（<code>.claude/settings.json</code>）を作成</td>
+          <td>チェック系の命令は確認なしで実行してよく、会話データは編集禁止にするため</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>Git ルール・ADR・この進捗ページを作成</td>
+          <td>並行作業での混乱を防ぎ、決定の経緯を学習のために残すため</td>
+          <td>—</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ 決定事項 -->
+<section>
+  <h2>決めたこと（ADR）</h2>
+  <p class="lead">「何を、なぜ決めたか」の記録です。詳しくはリンク先を見てください。</p>
+  <div class="card">
+    <table>
+      <tr><th>番号</th><th>決めたこと</th><th>ひとことで</th></tr>
+      <tr><td><a href="adr/0001-record-decisions.md">0001</a></td><td>決定を ADR として記録する</td><td>「なぜ」を残し、AI が経緯を知らずに壊さないように</td></tr>
+      <tr><td><a href="adr/0002-llm-via-claude-cli.md">0002</a></td><td>LLM は Claude Code CLI 経由で呼ぶ</td><td>追加料金なし。差し替えられるように、呼び出しは1か所にまとめる</td></tr>
+      <tr><td><a href="adr/0003-self-verification-harness.md">0003</a></td><td>AI が自分で検証できる仕組みを最優先にする</td><td>並行作業を任せるための前提</td></tr>
+      <tr><td><a href="adr/0004-tests-without-real-llm.md">0004</a></td><td>テストでは本物の Claude とデータを使わない</td><td>利用枠を使わず、結果を安定させ、データを守る</td></tr>
+      <tr><td><a href="adr/0005-git-rules.md">0005</a></td><td>Git は GitHub Flow と Conventional Commits にする</td><td>本流は常に動く状態に保ち、作業はブランチで行う</td></tr>
+      <tr><td><a href="adr/0006-free-tier-only.md">0006</a></td><td>無料の範囲で進める</td><td>CI ではチェックだけ実行し、Claude は動かさない</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ⑥ 次にやること -->
+<section>
+  <h2>次にやること（ステップ1）</h2>
+  <div class="card">
+    <ol>
+      <li><strong>偽物の AI（FakeProvider）を作る</strong>：決まった答えを返す AI の代役です。利用枠を使わずに、サーバー全体を動かして試せます</li>
+      <li><strong>サーバー全体のテスト</strong>：「メッセージを送る → 回答が少しずつ届く → ツリーに分岐ができる」を自動で確認します</li>
+      <li><strong>画面の自動テスト</strong>：ブラウザを自動で操作して、クリックや表示を確かめます</li>
+      <li><strong>自動チェックの仕掛け（hooks）</strong>：AI がファイルを編集するたびに、自動で書式を整えてチェックします</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ⑦ 用語集 -->
+<section>
+  <h2>用語集</h2>
+  <div class="card">
+    <dl class="glossary">
+      <dt>ハーネス</dt><dd>AI が安全に、正しく作業するための道具やルールの一式。馬具の「ハーネス」が由来</dd>
+      <dt>テスト</dt><dd>「この入力なら、この結果になるはず」を自動で確かめるプログラム</dd>
+      <dt>型チェック</dt><dd>TypeScript が、データの種類の食い違い（数値の場所に文字列を入れた、など）を見つけてくれる機能</dd>
+      <dt>lint（Biome）</dt><dd>コードの書き方の乱れや、ありがちなミスを見つける道具</dd>
+      <dt>ADR</dt><dd>Architecture Decision Record。決定とその理由を1件ずつ残す記録</dd>
+      <dt>ブランチ</dt><dd>本流から枝分かれした作業場所。本流を壊さずに作業できる</dd>
+      <dt>CI</dt><dd>GitHub に送るたびに、自動でチェックを実行してくれる仕組み</dd>
+      <dt>hooks</dt><dd>「AI がファイルを編集したら、自動で〇〇を実行する」といった仕掛け</dd>
+      <dt>worktree</dt><dd>1つのリポジトリから、作業用のフォルダを複数作る git の機能。AI ごとに別のフォルダで作業させられる</dd>
+      <dt>FakeProvider</dt><dd>本物の Claude の代わりに、決まった答えを返す偽物の AI</dd>
+    </dl>
+  </div>
+</section>
+
+</main>
+</body>
+</html>
