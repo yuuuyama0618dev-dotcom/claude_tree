@@ -17,13 +17,14 @@ ADR は Architecture Decision Record の略で、「何を、なぜ決めたか�
 
 ## 一覧
 
-| 番号                                      | タイトル                                                           | 状態 | 日付       |
-| ----------------------------------------- | ------------------------------------------------------------------ | ---- | ---------- |
-| [0001](0001-record-decisions.md)          | 決定を ADR として記録する                                          | 承認 | 2026-12-31 |
-| [0002](0002-llm-via-claude-cli.md)        | LLM は Claude Code CLI 経由で呼び、LlmProvider で抽象化する        | 承認 | 2026-12-31 |
-| [0003](0003-self-verification-harness.md) | AI が自分で検証できる仕組みを最優先にする                          | 承認 | 2026-12-31 |
-| [0004](0004-tests-without-real-llm.md)    | テストでは本物の Claude と本物のデータを使わない                   | 承認 | 2026-12-31 |
-| [0005](0005-git-rules.md)                 | Git 運用は GitHub Flow と Conventional Commits にする              | 承認 | 2026-12-31 |
-| [0006](0006-free-tier-only.md)            | 無料の範囲で進める（GitHub の無料枠、CI では Claude を動かさない） | 承認 | 2026-12-31 |
-| [0007](0007-fake-llm-provider.md)         | 偽物の AI（FakeProvider）で、サーバー全体をテストする              | 承認 | 2026-12-31 |
-| [0008](0008-hooks-enforce-check.md)       | hooks で、書式の修正と完了前のチェックを自動化する                 | 承認 | 2026-12-31 |
+| 番号                                      | タイトル                                                                  | 状態 | 日付       |
+| ----------------------------------------- | ------------------------------------------------------------------------- | ---- | ---------- |
+| [0001](0001-record-decisions.md)          | 決定を ADR として記録する                                                 | 承認 | 2026-12-31 |
+| [0002](0002-llm-via-claude-cli.md)        | LLM は Claude Code CLI 経由で呼び、LlmProvider で抽象化する               | 承認 | 2026-12-31 |
+| [0003](0003-self-verification-harness.md) | AI が自分で検証できる仕組みを最優先にする                                 | 承認 | 2026-12-31 |
+| [0004](0004-tests-without-real-llm.md)    | テストでは本物の Claude と本物のデータを使わない                          | 承認 | 2026-12-31 |
+| [0005](0005-git-rules.md)                 | Git 運用は GitHub Flow と Conventional Commits にする                     | 承認 | 2026-12-31 |
+| [0006](0006-free-tier-only.md)            | 無料の範囲で進める（GitHub の無料枠、CI では Claude を動かさない）        | 承認 | 2026-12-31 |
+| [0007](0007-fake-llm-provider.md)         | 偽物の AI（FakeProvider）で、サーバー全体をテストする                     | 承認 | 2026-12-31 |
+| [0008](0008-hooks-enforce-check.md)       | hooks で、書式の修正と完了前のチェックを自動化する                        | 承認 | 2026-12-31 |
+| [0009](0009-e2e-playwright-edge.md)       | 画面の自動テストは Playwright と PC の Edge で行い、pnpm check とは分ける | 承認 | 2026-12-31 |

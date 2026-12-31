@@ -36,6 +36,7 @@ data/            会話データ（SQLite）。git 管理外。AI は編集し�
 | `pnpm lint`      | 書き方のチェック（Biome。ありがちなミスや書式の乱れを検出）             |
 | `pnpm test`      | テストの実行（Vitest。「この入力ならこの結果」を自動で確認）            |
 | `pnpm fix`       | 書式の乱れを自動で直す                                                  |
+| `pnpm test:e2e`  | 画面の自動テスト（Playwright。Edge を自動で操作して確認。約20秒）       |
 
 ## 4. 作業の進め方
 
@@ -44,6 +45,7 @@ data/            会話データ（SQLite）。git 管理外。AI は編集し�
 3. 何を作るか・どう作るかを先に短く説明し、大きな変更なら確認を取る
 4. 実装する。新しい処理や直したバグには、テストを足す
 5. `pnpm check` が通ることを確認してから「完了」と報告する。通らないまま完了と言わない
+   - 画面（`apps/web`）や API を変えたとき、プルリクエストを作る前は `pnpm test:e2e` も通す
 6. 記録を更新する（下の「記録のルール」）
 7. コミットは、開発者に頼まれたとき、または任された作業用ブランチの上でだけ行う。`master` へのマージと push は確認を取ってから
 
@@ -64,6 +66,10 @@ data/            会話データ（SQLite）。git 管理外。AI は編集し�
   - 代わりに偽物の AI（`apps/server/src/llm/fake.ts` の `FakeProvider`）を `setProvider()` で差し込む
   - サーバー全体のテストは `app.request()` で API を直接呼ぶ（例：`apps/server/src/app.test.ts`）
 - lint の指摘を無視するときは、理由を書いた `// biome-ignore ...: 理由` を付ける
+- 画面の自動テストは `e2e/` に `〇〇.spec.ts` として置く（例：`e2e/chat.spec.ts`）
+  - 偽物の AI・メモリ上の DB・専用ポート（画面 5179 / サーバー 8797）で自動起動する（`playwright.config.ts`）
+  - ボタンは表示名で探す。似た名前があるときは `exact: true` を付ける
+  - 失敗したときは `test-results/` の画面写真と `error-context.md` を見て原因を調べる
 
 ### 自動で動く仕掛け（hooks）
 
