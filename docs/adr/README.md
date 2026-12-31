@@ -25,3 +25,5 @@ ADR は Architecture Decision Record の略で、「何を、なぜ決めたか�
 | [0004](0004-tests-without-real-llm.md)    | テストでは本物の Claude と本物のデータを使わない                   | 承認 | 2026-12-31 |
 | [0005](0005-git-rules.md)                 | Git 運用は GitHub Flow と Conventional Commits にする              | 承認 | 2026-12-31 |
 | [0006](0006-free-tier-only.md)            | 無料の範囲で進める（GitHub の無料枠、CI では Claude を動かさない） | 承認 | 2026-12-31 |
+| [0007](0007-fake-llm-provider.md)         | 偽物の AI（FakeProvider）で、サーバー全体をテストする              | 承認 | 2026-12-31 |
+| [0008](0008-hooks-enforce-check.md)       | hooks で、書式の修正と完了前のチェックを自動化する                 | 承認 | 2026-12-31 |

@@ -24,10 +24,18 @@ pnpm dev
 
 ブラウザで http://localhost:5173 を開く。
 
-| 環境変数     | 既定値   | 説明                   |
-| ------------ | -------- | ---------------------- |
-| `CLAUDE_BIN` | `claude` | Claude Code CLI のパス |
-| `PORT`       | `8787`   | API サーバーのポート   |
+Claude の利用枠を使わずに画面を試すときは、偽物の AI で起動する。
+
+```sh
+pnpm dev:fake
+```
+
+| 環境変数         | 既定値                | 説明                                                      |
+| ---------------- | --------------------- | --------------------------------------------------------- |
+| `CLAUDE_BIN`     | `claude`              | Claude Code CLI のパス                                    |
+| `PORT`           | `8787`                | API サーバーのポート                                      |
+| `LLM_PROVIDER`   | （なし）              | `fake` にすると偽物の AI を使う（`pnpm dev:fake` と同じ） |
+| `CLAUDE_TREE_DB` | `data/claude-tree.db` | 会話データの保存先。`:memory:` でメモリ上の使い捨て       |
 
 ## 構成
 
