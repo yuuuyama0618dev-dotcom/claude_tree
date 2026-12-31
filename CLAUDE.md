@@ -30,6 +30,7 @@ data/            会話データ（SQLite）。git 管理外。AI は編集し�
 | ---------------- | ----------------------------------------------------------------------- |
 | `pnpm install`   | 必要なライブラリを入れる                                                |
 | `pnpm dev`       | アプリを起動（http://localhost:5173）                                   |
+| `pnpm dev:fake`  | 偽物の AI でアプリを起動。利用枠を使わずに画面の動作確認ができる        |
 | **`pnpm check`** | **全部まとめてチェック**（下の3つを順に実行）。作業の最後に必ず実行する |
 | `pnpm typecheck` | 型のチェック（TypeScript の書き間違いを検出）                           |
 | `pnpm lint`      | 書き方のチェック（Biome。ありがちなミスや書式の乱れを検出）             |
@@ -60,10 +61,19 @@ data/            会話データ（SQLite）。git 管理外。AI は編集し�
 - テスト名は日本語で「何を確かめるか」がわかるように書く
 - サーバーの DB は、テスト中は自動でメモリ上の使い捨て DB になる（`vitest.config.ts` で設定済み）
 - テストで本物の Claude（CLI）を呼ばない。利用枠を消費し、結果も毎回変わるため
+  - 代わりに偽物の AI（`apps/server/src/llm/fake.ts` の `FakeProvider`）を `setProvider()` で差し込む
+  - サーバー全体のテストは `app.request()` で API を直接呼ぶ（例：`apps/server/src/app.test.ts`）
 - lint の指摘を無視するときは、理由を書いた `// biome-ignore ...: 理由` を付ける
+
+### 自動で動く仕掛け（hooks）
+
+`.claude/settings.json` に設定してある。AI が意識しなくても動く。
+
+- ファイルを編集するたびに、Biome が書式を自動で整える（`.claude/hooks/format.mjs`）
+- 作業を終えるときに、コードの変更があれば `pnpm check` が自動で実行される（`.claude/hooks/check-on-stop.mjs`）。失敗すると作業が終われないので、直してから終える
 
 ## 5. 壊してはいけない設計
 
-- LLM の呼び出しは `apps/server/src/llm/provider.ts` の `LlmProvider` を通す（直接 CLI を呼ばない）
+- LLM の呼び出しは `getProvider()`（`apps/server/src/llm/index.ts`）で取得した `LlmProvider` を通す（直接 CLI を呼ばない）。テストで偽物に差し替えられるようにするため
 - CLI は `--setting-sources ''` と空の作業ディレクトリで呼んでいる。これはこのリポジトリの設定（このファイルなど）がアプリの回答に混ざらないようにするため。外さないこと
 - 回答末尾の `<meta>{...}</meta>` の形式を変える場合は、`apps/server/src/prompt.ts` の解析処理も合わせて直す

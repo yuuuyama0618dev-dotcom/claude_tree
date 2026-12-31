@@ -1,7 +1,6 @@
 import type { ModelAlias, StreamEvent, TreeNode } from '@claude-tree/shared';
 import * as db from './db.ts';
-import { ClaudeCliProvider } from './llm/claudeCli.ts';
-import type { LlmProvider } from './llm/provider.ts';
+import { getProvider } from './llm/index.ts';
 import {
   buildMergePrompt,
   buildPrompt,
@@ -12,8 +11,6 @@ import {
   SYSTEM_PROMPT,
   splitMeta,
 } from './prompt.ts';
-
-const provider: LlmProvider = new ClaudeCliProvider();
 
 /** 枝の要約を同時に走らせる上限（利用枠とレート制限への配慮） */
 const SUMMARY_CONCURRENCY = 3;
@@ -46,7 +43,7 @@ export async function generateReply(
       ? await prepareMerge(userNode, model, (message) => emit({ type: 'progress', assistantId: assistant.id, message }))
       : buildPrompt(db.getPath(userNode.id));
 
-    const full = await provider.generate({
+    const full = await getProvider().generate({
       system: SYSTEM_PROMPT,
       prompt,
       model,
@@ -145,7 +142,7 @@ async function prepareMerge(
   let finished = 0;
   progress(`枝を要約しています（0/${jobs.length}）`);
   const summaries = await mapLimit(jobs, SUMMARY_CONCURRENCY, async (job) => {
-    const text = await provider.generate({
+    const text = await getProvider().generate({
       system: SUMMARIZE_SYSTEM_PROMPT,
       prompt: buildSummarizePrompt(job.segment, job.kind),
       model,

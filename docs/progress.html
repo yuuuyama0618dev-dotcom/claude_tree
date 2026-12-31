@@ -58,7 +58,7 @@
   .step h3 { margin: 6px 0 8px; font-size: 16px; }
   .step ul { margin: 0; padding-left: 0; list-style: none; font-size: 14px; }
   .step li::before { content: "・"; color: var(--plan); }
-  .step.done li::before { content: "✓ "; color: var(--ok); font-weight: bold; }
+  .step.done li::before, .step li.done::before { content: "✓ "; color: var(--ok); font-weight: bold; }
   .pill { font-size: 12px; font-weight: bold; padding: 2px 10px; border-radius: 999px; }
   .done .pill { background: var(--ok-bg); color: var(--ok); }
   .next .pill { background: var(--next-bg); color: var(--next); }
@@ -109,7 +109,7 @@
 <header>
   <h1>Claude Tree 開発の進み具合</h1>
   <p>AI 駆動開発で拡張していく過程の記録です。最終更新：2026-12-31</p>
-  <span class="now">現在地：ステップ0「土台づくり」完了</span>
+  <span class="now">現在地：ステップ1 前半（偽物の AI・サーバー全体のテスト・hooks）完了</span>
 </header>
 
 <!-- ① ロードマップ -->
@@ -123,18 +123,18 @@
       <ul>
         <li>AI 向けのルール（CLAUDE.md）</li>
         <li>まとめてチェック（pnpm check）</li>
-        <li>テスト 25 個</li>
+        <li>テスト 25 個（→ 今は 40 個）</li>
         <li>Git ルール・ADR・この進捗ページ</li>
       </ul>
     </div>
     <div class="step next">
-      <span class="pill">次</span>
+      <span class="pill">進行中</span>
       <h3>ステップ1：動作確認の自動化</h3>
       <ul>
-        <li>偽物の AI（FakeProvider）</li>
-        <li>サーバー全体のテスト</li>
-        <li>画面の自動テスト</li>
-        <li>自動チェックの仕掛け（hooks）</li>
+        <li class="done">偽物の AI（FakeProvider）</li>
+        <li class="done">サーバー全体のテスト</li>
+        <li class="done">自動チェックの仕掛け（hooks）</li>
+        <li>画面の自動テスト ← 次</li>
       </ul>
     </div>
     <div class="step plan">
@@ -162,7 +162,7 @@
 <!-- ② 全体像 -->
 <section>
   <h2>全体像：アプリのどこを開発したか</h2>
-  <p class="lead">四角が1つのファイル（または部品）です。色で、今回触った部分と、これから作る部分を区別しています。</p>
+  <p class="lead">四角が1つのファイル（または部品）です。オレンジは「ステップ1（今回）」で触った部分です。サーバーは、画面と同じ依頼を送るテストで丸ごと確かめられるようになりました。</p>
   <div class="legend">
     <span><i class="sw existing"></i>もともとあるもの</span>
     <span><i class="sw new"></i>今回追加・変更したもの</span>
@@ -170,7 +170,7 @@
     <span><i class="sw plan"></i>これから作るもの</span>
   </div>
   <div class="card">
-    <svg viewBox="0 0 1000 560" role="img" aria-label="Claude Tree の全体構成図">
+    <svg viewBox="0 0 1000 620" role="img" aria-label="Claude Tree の全体構成図">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" fill="#59636e"/>
@@ -192,6 +192,7 @@
         .flowt { font-size: 11px; fill: #59636e; }
         .chip { fill: #fff4e5; stroke: #e8590c; stroke-width: 1.5; }
         .chip.plan { fill: none; stroke: #8c959f; stroke-dasharray: 6 4; }
+        .chip.existing { fill: #eef1f4; stroke: #c9ced6; stroke-width: 1; }
         .chipt { font-size: 12px; fill: #1f2328; }
         .rowt { font-size: 12px; fill: #59636e; font-weight: bold; }
       </style>
@@ -233,15 +234,19 @@
       <!-- サーバー -->
       <rect class="group" x="380" y="30" width="280" height="340" rx="12"/>
       <text class="gtitle" x="400" y="56">サーバー（apps/server）</text>
-      <text class="gsub" x="400" y="72">自分の PC で動く部分</text>
+      <text class="gsub" x="400" y="72">自分の PC で動く部分（全体をテスト済み）</text>
 
-      <rect class="box" x="400" y="84" width="240" height="46" rx="8"/>
-      <text class="name" x="414" y="103">index.ts</text>
-      <text class="desc" x="414" y="120">画面からの依頼の受付窓口</text>
+      <rect class="box new" x="400" y="84" width="240" height="46" rx="8"/>
+      <text class="name" x="414" y="103">app.ts・index.ts</text>
+      <text class="desc" x="414" y="120">依頼の受付窓口（本体と起動を分離）</text>
+      <rect class="tag" x="568" y="90" width="62" height="18" rx="9"/>
+      <text class="tagt" x="599" y="103" text-anchor="middle">✓ テスト</text>
 
-      <rect class="box" x="400" y="138" width="240" height="46" rx="8"/>
+      <rect class="box new" x="400" y="138" width="240" height="46" rx="8"/>
       <text class="name" x="414" y="157">generate.ts</text>
       <text class="desc" x="414" y="174">回答を作る流れ（分岐・統合）</text>
+      <rect class="tag" x="568" y="144" width="62" height="18" rx="9"/>
+      <text class="tagt" x="599" y="157" text-anchor="middle">✓ テスト</text>
 
       <rect class="box" x="400" y="192" width="240" height="46" rx="8"/>
       <text class="name" x="414" y="211">prompt.ts</text>
@@ -249,15 +254,17 @@
       <rect class="tag" x="568" y="206" width="62" height="18" rx="9"/>
       <text class="tagt" x="599" y="219" text-anchor="middle">✓ テスト</text>
 
-      <rect class="box new" x="400" y="246" width="240" height="46" rx="8"/>
+      <rect class="box" x="400" y="246" width="240" height="46" rx="8"/>
       <text class="name" x="414" y="265">db.ts</text>
-      <text class="desc" x="414" y="282">会話の保存（保存先を切替可能に）</text>
+      <text class="desc" x="414" y="282">会話の保存</text>
       <rect class="tag" x="568" y="252" width="62" height="18" rx="9"/>
       <text class="tagt" x="599" y="265" text-anchor="middle">✓ テスト</text>
 
-      <rect class="box" x="400" y="300" width="240" height="46" rx="8"/>
-      <text class="name" x="414" y="319">llm/claudeCli.ts</text>
-      <text class="desc" x="414" y="336">Claude Code CLI の呼び出し</text>
+      <rect class="box new" x="400" y="300" width="240" height="46" rx="8"/>
+      <text class="name" x="414" y="319">llm/</text>
+      <text class="desc" x="414" y="336">本物と偽物の AI を切り替える</text>
+      <rect class="tag" x="568" y="306" width="62" height="18" rx="9"/>
+      <text class="tagt" x="599" y="319" text-anchor="middle">✓ テスト</text>
 
       <!-- 右側 -->
       <rect class="box" x="720" y="84" width="260" height="56" rx="8"/>
@@ -271,45 +278,62 @@
       <text class="desc" x="736" y="232">会話データ（AI は編集禁止）</text>
       <path class="flow" d="M640 269 L718 224" marker-end="url(#arrow)"/>
 
-      <rect class="box" x="720" y="296" width="260" height="56" rx="8"/>
-      <text class="name" x="736" y="319">Claude Code CLI</text>
-      <text class="desc" x="736" y="338">回答を作る（Pro/Max の利用枠）</text>
-      <path class="flow" d="M640 323 L718 323" marker-end="url(#arrow)"/>
+      <rect class="box" x="720" y="262" width="260" height="48" rx="8"/>
+      <text class="name" x="736" y="282">Claude Code CLI（本物）</text>
+      <text class="desc" x="736" y="299">回答を作る（Pro/Max の利用枠）</text>
+      <path class="flow" d="M640 318 L718 288" marker-end="url(#arrow)"/>
+      <text class="flowt" x="686" y="294" text-anchor="middle">通常</text>
+
+      <rect class="box new" x="720" y="318" width="260" height="48" rx="8"/>
+      <text class="name" x="736" y="338">偽物の AI（FakeProvider）</text>
+      <text class="desc" x="736" y="355">決まった答えを返す（テスト・dev:fake）</text>
+      <path class="flow dash" d="M640 330 L718 342" marker-end="url(#arrow)"/>
+      <text class="flowt" x="684" y="356" text-anchor="middle">テスト時</text>
 
       <!-- ハーネス -->
-      <rect class="group" x="20" y="396" width="960" height="152" rx="12"/>
+      <rect class="group" x="20" y="396" width="960" height="212" rx="12"/>
       <text class="gtitle" x="40" y="422">開発の仕組み（ハーネス）</text>
       <text class="gsub" x="210" y="422">AI が自分で作業を確かめ、ルールを守るための道具</text>
 
-      <text class="rowt" x="40" y="450">今回追加</text>
-      <rect class="chip" x="40" y="458" width="100" height="30" rx="15"/>
-      <text class="chipt" x="90" y="478" text-anchor="middle">CLAUDE.md</text>
-      <rect class="chip" x="148" y="458" width="110" height="30" rx="15"/>
-      <text class="chipt" x="203" y="478" text-anchor="middle">pnpm check</text>
-      <rect class="chip" x="266" y="458" width="120" height="30" rx="15"/>
-      <text class="chipt" x="326" y="478" text-anchor="middle">Biome（書き方）</text>
-      <rect class="chip" x="394" y="458" width="125" height="30" rx="15"/>
-      <text class="chipt" x="456" y="478" text-anchor="middle">Vitest（テスト）</text>
-      <rect class="chip" x="527" y="458" width="90" height="30" rx="15"/>
-      <text class="chipt" x="572" y="478" text-anchor="middle">許可設定</text>
-      <rect class="chip" x="625" y="458" width="130" height="30" rx="15"/>
-      <text class="chipt" x="690" y="478" text-anchor="middle">ADR（決定の記録）</text>
-      <rect class="chip" x="763" y="458" width="90" height="30" rx="15"/>
-      <text class="chipt" x="808" y="478" text-anchor="middle">Git ルール</text>
-      <rect class="chip" x="861" y="458" width="100" height="30" rx="15"/>
-      <text class="chipt" x="911" y="478" text-anchor="middle">進捗ページ</text>
+      <text class="rowt" x="40" y="450">ステップ1で追加（今回）</text>
+      <rect class="chip" x="40" y="458" width="190" height="30" rx="15"/>
+      <text class="chipt" x="135" y="478" text-anchor="middle">偽物の AI（FakeProvider）</text>
+      <rect class="chip" x="238" y="458" width="160" height="30" rx="15"/>
+      <text class="chipt" x="318" y="478" text-anchor="middle">サーバー全体のテスト</text>
+      <rect class="chip" x="406" y="458" width="170" height="30" rx="15"/>
+      <text class="chipt" x="491" y="478" text-anchor="middle">hooks（自動チェック）</text>
+      <rect class="chip" x="584" y="458" width="130" height="30" rx="15"/>
+      <text class="chipt" x="649" y="478" text-anchor="middle">pnpm dev:fake</text>
 
-      <text class="rowt" x="40" y="508">これから</text>
-      <rect class="chip plan" x="40" y="514" width="180" height="28" rx="14"/>
-      <text class="chipt" x="130" y="533" text-anchor="middle">偽物の AI（FakeProvider）</text>
-      <rect class="chip plan" x="228" y="514" width="130" height="28" rx="14"/>
-      <text class="chipt" x="293" y="533" text-anchor="middle">画面の自動テスト</text>
-      <rect class="chip plan" x="366" y="514" width="150" height="28" rx="14"/>
-      <text class="chipt" x="441" y="533" text-anchor="middle">自動チェック（hooks）</text>
-      <rect class="chip plan" x="524" y="514" width="130" height="28" rx="14"/>
-      <text class="chipt" x="589" y="533" text-anchor="middle">CI（GitHub）</text>
-      <rect class="chip plan" x="662" y="514" width="160" height="28" rx="14"/>
-      <text class="chipt" x="742" y="533" text-anchor="middle">並行作業（worktree）</text>
+      <text class="rowt" x="40" y="508">ステップ0で追加</text>
+      <rect class="chip existing" x="40" y="516" width="100" height="30" rx="15"/>
+      <text class="chipt" x="90" y="536" text-anchor="middle">CLAUDE.md</text>
+      <rect class="chip existing" x="148" y="516" width="110" height="30" rx="15"/>
+      <text class="chipt" x="203" y="536" text-anchor="middle">pnpm check</text>
+      <rect class="chip existing" x="266" y="516" width="120" height="30" rx="15"/>
+      <text class="chipt" x="326" y="536" text-anchor="middle">Biome（書き方）</text>
+      <rect class="chip existing" x="394" y="516" width="125" height="30" rx="15"/>
+      <text class="chipt" x="456" y="536" text-anchor="middle">Vitest（テスト）</text>
+      <rect class="chip existing" x="527" y="516" width="90" height="30" rx="15"/>
+      <text class="chipt" x="572" y="536" text-anchor="middle">許可設定</text>
+      <rect class="chip existing" x="625" y="516" width="130" height="30" rx="15"/>
+      <text class="chipt" x="690" y="536" text-anchor="middle">ADR（決定の記録）</text>
+      <rect class="chip existing" x="763" y="516" width="90" height="30" rx="15"/>
+      <text class="chipt" x="808" y="536" text-anchor="middle">Git ルール</text>
+      <rect class="chip existing" x="861" y="516" width="100" height="30" rx="15"/>
+      <text class="chipt" x="911" y="536" text-anchor="middle">進捗ページ</text>
+
+      <text class="rowt" x="40" y="566">これから</text>
+      <rect class="chip plan" x="40" y="572" width="130" height="28" rx="14"/>
+      <text class="chipt" x="105" y="591" text-anchor="middle">画面の自動テスト</text>
+      <rect class="chip plan" x="178" y="572" width="120" height="28" rx="14"/>
+      <text class="chipt" x="238" y="591" text-anchor="middle">CI（GitHub）</text>
+      <rect class="chip plan" x="306" y="572" width="160" height="28" rx="14"/>
+      <text class="chipt" x="386" y="591" text-anchor="middle">並行作業（worktree）</text>
+      <rect class="chip plan" x="474" y="572" width="140" height="28" rx="14"/>
+      <text class="chipt" x="544" y="591" text-anchor="middle">仕様書テンプレート</text>
+      <rect class="chip plan" x="622" y="572" width="130" height="28" rx="14"/>
+      <text class="chipt" x="687" y="591" text-anchor="middle">プロジェクト機能</text>
     </svg>
   </div>
 </section>
@@ -317,7 +341,7 @@
 <!-- ③ AI の作業の流れ -->
 <section>
   <h2>AI の作業の流れ</h2>
-  <p class="lead">ステップ0で、④の「まとめてチェック」ができるようになりました。失敗したら、AI は自分で③に戻って直します。</p>
+  <p class="lead">ステップ1で、③の書式の修正と④のチェックが hooks によって自動で動くようになりました。AI がチェックを忘れても、失敗していれば作業を終われず、③に戻って直します。</p>
   <div class="card">
     <svg viewBox="0 0 1000 230" role="img" aria-label="AI の作業の流れ">
       <defs>
@@ -348,16 +372,16 @@
       <text class="wdesc" x="188" y="108">CLAUDE.md・ADR</text>
       <path class="wflow" d="M314 82 L336 82" marker-end="url(#arrow2)"/>
 
-      <rect class="wbox" x="338" y="40" width="140" height="84" rx="10"/>
+      <rect class="wbox new" x="338" y="40" width="140" height="84" rx="10"/>
       <text class="wnum" x="352" y="64">③</text>
       <text class="wname" x="352" y="86">実装する</text>
-      <text class="wdesc" x="352" y="108">テストも一緒に書く</text>
+      <text class="wdesc" x="352" y="108">書式は自動で整う</text>
       <path class="wflow" d="M478 82 L500 82" marker-end="url(#arrow2)"/>
 
       <rect class="wbox new" x="502" y="40" width="140" height="84" rx="10"/>
       <text class="wnum" x="516" y="64">④</text>
       <text class="wname" x="516" y="86">まとめてチェック</text>
-      <text class="wdesc" x="516" y="108">型・書き方・テスト</text>
+      <text class="wdesc" x="516" y="108">hooks が自動で実行</text>
       <path class="wflow" d="M642 82 L664 82" marker-end="url(#arrow2)"/>
 
       <rect class="wbox new" x="666" y="40" width="140" height="84" rx="10"/>
@@ -383,13 +407,45 @@
   <p class="lead">新しい記録が上に来ます。</p>
 
   <div class="stats">
-    <div class="stat"><div class="label">自動のテスト</div><div class="value">0 → 25 <small>個</small></div></div>
-    <div class="stat"><div class="label">まとめてチェックする項目</div><div class="value">1 → 3 <small>（型・書き方・テスト）</small></div></div>
-    <div class="stat"><div class="label">決定の記録（ADR）</div><div class="value">0 → 6 <small>件</small></div></div>
+    <div class="stat"><div class="label">自動のテスト</div><div class="value">25 → 40 <small>個</small></div></div>
+    <div class="stat"><div class="label">自動で動く仕掛け（hooks）</div><div class="value">0 → 2 <small>（書式・完了前チェック）</small></div></div>
+    <div class="stat"><div class="label">決定の記録（ADR）</div><div class="value">6 → 8 <small>件</small></div></div>
   </div>
 
   <div class="log">
     <div class="entry card">
+      <h3>ステップ1 前半：偽物の AI・サーバー全体のテスト・hooks<span class="date">2026-12-31</span></h3>
+      <table>
+        <tr><th>やったこと</th><th>なぜ</th><th>どう確かめたか</th></tr>
+        <tr>
+          <td>偽物の AI（<code>FakeProvider</code>）を作成し、サーバーが使う AI を差し替えられるようにした</td>
+          <td>利用枠を使わず、毎回同じ結果でサーバー全体を試すため</td>
+          <td>偽物の AI そのもののテスト 3 個</td>
+        </tr>
+        <tr>
+          <td>サーバー本体（<code>app.ts</code>）と起動処理（<code>index.ts</code>）を分けた</td>
+          <td>テストからサーバーを起動せずに API を呼べるようにするため</td>
+          <td>実際にサーバーを起動して応答を確認</td>
+        </tr>
+        <tr>
+          <td>サーバー全体のテストを 12 個追加（送信・分岐・提案・再生成・統合・エラー）</td>
+          <td>部品ではなく「一連の流れ」が壊れたら気づけるようにするため</td>
+          <td>メタ情報を隠す処理をわざと外したら、テストが失敗して検出できた</td>
+        </tr>
+        <tr>
+          <td>hooks を2つ追加（編集後の書式修正、作業終了時の <code>pnpm check</code>）</td>
+          <td>ルールを AI の注意力ではなく、仕組みで守らせるため</td>
+          <td>書式を崩す・型を間違えるなどして、自動修正と停止が働くことを確認。試験中に hook 自身の書式ミスも見つけた</td>
+        </tr>
+        <tr>
+          <td><code>pnpm dev:fake</code> を追加</td>
+          <td>利用枠を使わずに画面を試すため（画面の自動テストでも使う）</td>
+          <td>偽物の AI モードで起動し、メッセージに回答が返ることを確認</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="entry card" style="margin-top:16px">
       <h3>ステップ0：土台づくり<span class="date">2026-12-31</span></h3>
       <table>
         <tr><th>やったこと</th><th>なぜ</th><th>どう確かめたか</th></tr>
@@ -446,19 +502,21 @@
       <tr><td><a href="adr/0004-tests-without-real-llm.md">0004</a></td><td>テストでは本物の Claude とデータを使わない</td><td>利用枠を使わず、結果を安定させ、データを守る</td></tr>
       <tr><td><a href="adr/0005-git-rules.md">0005</a></td><td>Git は GitHub Flow と Conventional Commits にする</td><td>本流は常に動く状態に保ち、作業はブランチで行う</td></tr>
       <tr><td><a href="adr/0006-free-tier-only.md">0006</a></td><td>無料の範囲で進める</td><td>CI ではチェックだけ実行し、Claude は動かさない</td></tr>
+      <tr><td><a href="adr/0007-fake-llm-provider.md">0007</a></td><td>偽物の AI でサーバー全体をテストする</td><td>利用枠を使わず、一連の流れを何度でも確かめる</td></tr>
+      <tr><td><a href="adr/0008-hooks-enforce-check.md">0008</a></td><td>hooks で書式修正と完了前チェックを自動化する</td><td>ルールを注意力ではなく仕組みで守らせる</td></tr>
     </table>
   </div>
 </section>
 
 <!-- ⑥ 次にやること -->
 <section>
-  <h2>次にやること（ステップ1）</h2>
+  <h2>次にやること</h2>
   <div class="card">
     <ol>
-      <li><strong>偽物の AI（FakeProvider）を作る</strong>：決まった答えを返す AI の代役です。利用枠を使わずに、サーバー全体を動かして試せます</li>
-      <li><strong>サーバー全体のテスト</strong>：「メッセージを送る → 回答が少しずつ届く → ツリーに分岐ができる」を自動で確認します</li>
-      <li><strong>画面の自動テスト</strong>：ブラウザを自動で操作して、クリックや表示を確かめます</li>
-      <li><strong>自動チェックの仕掛け（hooks）</strong>：AI がファイルを編集するたびに、自動で書式を整えてチェックします</li>
+      <li><strong>画面の自動テスト（ステップ1 後半）</strong>：Playwright（ブラウザを自動で操作する無料の道具）で、<code>pnpm dev:fake</code> の画面をクリックして確かめます</li>
+      <li><strong>仕様書のテンプレート（ステップ2）</strong>：AI に機能を頼むときの「何を作るか」のメモの型</li>
+      <li><strong>並行作業の手順（ステップ2）</strong>：作業用のフォルダを複数作り、AI を同時に動かす</li>
+      <li><strong>GitHub の自動チェック（ステップ2）</strong>：プルリクエストごとに <code>pnpm check</code> を自動で実行</li>
     </ol>
   </div>
 </section>
@@ -478,6 +536,8 @@
       <dt>hooks</dt><dd>「AI がファイルを編集したら、自動で〇〇を実行する」といった仕掛け</dd>
       <dt>worktree</dt><dd>1つのリポジトリから、作業用のフォルダを複数作る git の機能。AI ごとに別のフォルダで作業させられる</dd>
       <dt>FakeProvider</dt><dd>本物の Claude の代わりに、決まった答えを返す偽物の AI</dd>
+      <dt>SSE</dt><dd>サーバーから画面へ、データを少しずつ送り続ける仕組み。回答が一文字ずつ表示されるのはこれのおかげ</dd>
+      <dt>結合テスト</dt><dd>部品を組み合わせた「一連の流れ」を確かめるテスト。ここでは「サーバー全体のテスト」のこと</dd>
     </dl>
   </div>
 </section>
