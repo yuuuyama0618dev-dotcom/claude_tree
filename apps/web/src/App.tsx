@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
 import type { ModelAlias } from '@claude-tree/shared';
-import { useStore } from './store';
-import { TreeView } from './components/TreeView';
+import { useEffect, useRef, useState } from 'react';
 import { ChatView } from './components/ChatView';
-import { pathTo } from './lib/tree';
+import { TreeView } from './components/TreeView';
 import { pathToMarkdown, saveMarkdown, toFileName } from './lib/markdown';
+import { pathTo } from './lib/tree';
+import { useStore } from './store';
 
 const MODELS: { value: ModelAlias; label: string }[] = [
   { value: 'sonnet', label: 'Sonnet' },

@@ -1,7 +1,7 @@
-import { DatabaseSync } from 'node:sqlite';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
 import type { Conversation, NodeStatus, Role, TreeNode } from '@claude-tree/shared';
 
 const dbPath = resolve(import.meta.dirname, '../../../data/claude-tree.db');
@@ -36,7 +36,10 @@ db.exec(`
 `);
 
 // 既存 DB への列追加
-const nodeColumns = db.prepare('PRAGMA table_info(nodes)').all().map((r) => r.name);
+const nodeColumns = db
+  .prepare('PRAGMA table_info(nodes)')
+  .all()
+  .map((r) => r.name);
 if (!nodeColumns.includes('sources')) db.exec('ALTER TABLE nodes ADD COLUMN sources TEXT');
 
 // サーバー停止で中断された生成はエラー扱いにする
@@ -76,7 +79,12 @@ export function getConversation(id: string): Conversation | undefined {
 export function createConversation(title = '新しい会話'): Conversation {
   const now = Date.now();
   const id = randomUUID();
-  db.prepare('INSERT INTO conversations (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)').run(id, title, now, now);
+  db.prepare('INSERT INTO conversations (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)').run(
+    id,
+    title,
+    now,
+    now,
+  );
   return getConversation(id)!;
 }
 

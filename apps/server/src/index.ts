@@ -1,7 +1,7 @@
-import { serve } from '@hono/node-server';
-import { Hono, type Context } from 'hono';
-import { streamSSE } from 'hono/streaming';
 import type { GenerateBody, MergeBody, ModelAlias, SendMessageBody, StreamEvent, TreeNode } from '@claude-tree/shared';
+import { serve } from '@hono/node-server';
+import { type Context, Hono } from 'hono';
+import { streamSSE } from 'hono/streaming';
 import * as db from './db.ts';
 import { generateReply, resolveMergeTargets } from './generate.ts';
 import { DEFAULT_MERGE_INSTRUCTION } from './prompt.ts';
@@ -31,10 +31,7 @@ app.delete('/conversations/:id', (c) => {
 app.get('/conversations/:id/nodes', (c) => c.json(db.listNodes(c.req.param('id'))));
 
 /** 生成処理を SSE として返す。生成本体はクライアントが切断しても最後まで走らせる */
-function sseGenerate(
-  c: Context,
-  run: (emit: (ev: StreamEvent) => void) => Promise<void>,
-) {
+function sseGenerate(c: Context, run: (emit: (ev: StreamEvent) => void) => Promise<void>) {
   return streamSSE(c, async (stream) => {
     let open = true;
     stream.onAbort(() => {

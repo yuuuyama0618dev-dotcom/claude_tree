@@ -94,7 +94,12 @@ export function createMetaFilter() {
 
 /** メタ情報が得られなかった時の概要 */
 export function fallbackSummary(text: string): string {
-  const firstLine = text.replace(/[#>*`_\-]/g, '').trim().split('\n').find((l) => l.trim()) ?? '';
+  const firstLine =
+    text
+      .replace(/[#>*`_-]/g, '')
+      .trim()
+      .split('\n')
+      .find((l) => l.trim()) ?? '';
   return firstLine.length > 25 ? `${firstLine.slice(0, 25)}…` : firstLine;
 }
 
@@ -105,10 +110,7 @@ export const SUMMARIZE_SYSTEM_PROMPT = `あなたは会話の要約係です。�
 
 /** 会話の一区間を、統合の材料として要約させるプロンプト */
 export function buildSummarizePrompt(segment: TreeNode[], role: 'common' | 'branch'): string {
-  const focus =
-    role === 'common'
-      ? 'これは複数の枝に共通する前提部分の会話です。'
-      : 'これは会話の一つの枝です。';
+  const focus = role === 'common' ? 'これは複数の枝に共通する前提部分の会話です。' : 'これは会話の一つの枝です。';
   return `${focus}この会話の要点を要約してください。
 具体的な情報（数値・名称・理由など）は省略せず、結論が出ていない点があればそれも残してください。
 

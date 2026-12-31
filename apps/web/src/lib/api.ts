@@ -45,6 +45,7 @@ export async function readStream(res: Response, onEvent: (ev: StreamEvent) => vo
     if (done) break;
     buf += value;
     let sep: number;
+    // biome-ignore lint/suspicious/noAssignInExpressions: 区切りを順に探す定番の書き方
     while ((sep = buf.indexOf('\n\n')) >= 0) {
       const chunk = buf.slice(0, sep);
       buf = buf.slice(sep + 2);
