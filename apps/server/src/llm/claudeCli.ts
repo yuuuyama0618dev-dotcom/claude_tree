@@ -21,14 +21,19 @@ export class ClaudeCliProvider implements LlmProvider {
   generate({ system, prompt, model, onDelta, signal }: GenerateRequest): Promise<string> {
     const args = [
       '-p',
-      '--output-format', 'stream-json',
+      '--output-format',
+      'stream-json',
       '--verbose',
       '--include-partial-messages',
-      '--model', model,
-      '--system-prompt', system,
-      '--tools', '',
+      '--model',
+      model,
+      '--system-prompt',
+      system,
+      '--tools',
+      '',
       '--strict-mcp-config',
-      '--setting-sources', '',
+      '--setting-sources',
+      '',
       '--no-session-persistence',
     ];
 
@@ -43,6 +48,7 @@ export class ClaudeCliProvider implements LlmProvider {
 
       createInterface({ input: child.stdout }).on('line', (line) => {
         if (!line.trim()) return;
+        // biome-ignore lint/suspicious/noExplicitAny: CLI が返す JSON の形は多様なため
         let msg: any;
         try {
           msg = JSON.parse(line);

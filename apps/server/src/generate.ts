@@ -3,13 +3,13 @@ import * as db from './db.ts';
 import { ClaudeCliProvider } from './llm/claudeCli.ts';
 import type { LlmProvider } from './llm/provider.ts';
 import {
-  SUMMARIZE_SYSTEM_PROMPT,
-  SYSTEM_PROMPT,
   buildMergePrompt,
   buildPrompt,
   buildSummarizePrompt,
   createMetaFilter,
   fallbackSummary,
+  SUMMARIZE_SYSTEM_PROMPT,
+  SYSTEM_PROMPT,
   splitMeta,
 } from './prompt.ts';
 
@@ -88,7 +88,8 @@ export async function generateReply(
     const conv = db.getConversation(userNode.conversationId)!;
     const isFirst = userNode.parentId === null && !userNode.sources;
     const conversation = db.updateConversation(conv.id, {
-      title: isFirst && conv.title === '新しい会話' ? (meta.userSummary ?? fallbackSummary(userNode.content)) : undefined,
+      title:
+        isFirst && conv.title === '新しい会話' ? (meta.userSummary ?? fallbackSummary(userNode.content)) : undefined,
     })!;
 
     emit({ type: 'done', nodes: updated, conversation });
@@ -129,7 +130,11 @@ export function resolveMergeTargets(conversationId: string, nodeIds: string[]) {
 }
 
 /** 統合リクエストから、共通部分と各枝を要約し、統合用のプロンプトを組み立てる */
-async function prepareMerge(userNode: TreeNode, model: ModelAlias, progress: (message: string) => void): Promise<string> {
+async function prepareMerge(
+  userNode: TreeNode,
+  model: ModelAlias,
+  progress: (message: string) => void,
+): Promise<string> {
   const { commonPath, branchPaths } = resolveMergeTargets(userNode.conversationId, userNode.sources ?? []);
 
   const jobs: { kind: 'common' | 'branch'; segment: TreeNode[] }[] = [

@@ -3,7 +3,10 @@ import type { NodeMap } from './tree';
 
 /** ファイル名に使えない文字を除く */
 export function toFileName(title: string): string {
-  const name = title.replace(/[\\/:*?"<>|\r\n]+/g, '_').trim().slice(0, 60);
+  const name = title
+    .replace(/[\\/:*?"<>|\r\n]+/g, '_')
+    .trim()
+    .slice(0, 60);
   return `${name || 'claude-tree'}.md`;
 }
 

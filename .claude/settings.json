@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm check)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm fix)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "PowerShell(pnpm check)",
+      "PowerShell(pnpm typecheck)",
+      "PowerShell(pnpm lint)",
+      "PowerShell(pnpm fix)",
+      "PowerShell(pnpm test)",
+      "PowerShell(pnpm test *)"
+    ],
+    "deny": ["Edit(data/**)"]
+  }
+}

@@ -1,5 +1,5 @@
-import { create } from 'zustand';
 import type { Conversation, ModelAlias, StreamEvent, TreeNode } from '@claude-tree/shared';
+import { create } from 'zustand';
 import { api, readStream } from './lib/api';
 import { childrenOf, latestLeaf, type NodeMap } from './lib/tree';
 
@@ -70,7 +70,8 @@ export const isOptionsHidden = (s: Pick<State, 'hideOptionsByDefault' | 'options
   s.optionsHidden[id] ?? s.hideOptionsByDefault;
 
 export const useStore = create<State>((set, get) => {
-  const putNodes = (list: TreeNode[]) => set((s) => ({ nodes: { ...s.nodes, ...Object.fromEntries(list.map((n) => [n.id, n])) } }));
+  const putNodes = (list: TreeNode[]) =>
+    set((s) => ({ nodes: { ...s.nodes, ...Object.fromEntries(list.map((n) => [n.id, n])) } }));
 
   const handleEvent = (conversationId: string) => (ev: StreamEvent) => {
     // 生成中に別の会話へ切り替えた場合、画面には反映しない（DB には保存済み）
@@ -81,7 +82,9 @@ export const useStore = create<State>((set, get) => {
         set((s) => ({ selectedId: ev.assistantId, streaming: { ...s.streaming, [ev.assistantId]: '' } }));
         break;
       case 'delta':
-        set((s) => ({ streaming: { ...s.streaming, [ev.assistantId]: (s.streaming[ev.assistantId] ?? '') + ev.text } }));
+        set((s) => ({
+          streaming: { ...s.streaming, [ev.assistantId]: (s.streaming[ev.assistantId] ?? '') + ev.text },
+        }));
         break;
       case 'progress':
         set((s) => ({ progress: { ...s.progress, [ev.assistantId]: ev.message } }));

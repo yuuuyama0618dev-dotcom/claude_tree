@@ -1,22 +1,32 @@
-import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { TreeNode } from '@claude-tree/shared';
+import dagre from '@dagrejs/dagre';
 import {
   Background,
   Controls,
+  type Edge,
   Handle,
   MiniMap,
+  type Node,
+  type NodeProps,
   Panel,
   Position,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  type Edge,
-  type Node,
-  type NodeProps,
 } from '@xyflow/react';
-import dagre from '@dagrejs/dagre';
-import type { TreeNode } from '@claude-tree/shared';
-import { isOptionsHidden, useStore } from '../store';
+import {
+  createContext,
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { childrenOf, displaySummary, pathTo } from '../lib/tree';
+import { isOptionsHidden, useStore } from '../store';
 
 const NODE_W = 220;
 const NODE_H = 64;
@@ -164,7 +174,13 @@ function layout(
   for (const n of visible) {
     for (const src of n.sources ?? []) {
       if (!visibleIds.has(src)) continue;
-      flowEdges.push({ id: `ref-${src}-${n.id}`, source: src, target: n.id, className: 'edge-merge', selectable: false });
+      flowEdges.push({
+        id: `ref-${src}-${n.id}`,
+        source: src,
+        target: n.id,
+        className: 'edge-merge',
+        selectable: false,
+      });
     }
   }
   return { flowNodes, flowEdges };
@@ -196,7 +212,9 @@ function OptionsPanel() {
     return [...set];
   }, [nodes]);
   if (parents.length === 0) return null;
-  const hiddenCount = parents.filter((id) => isOptionsHidden({ hideOptionsByDefault: hideByDefault, optionsHidden }, id)).length;
+  const hiddenCount = parents.filter((id) =>
+    isOptionsHidden({ hideOptionsByDefault: hideByDefault, optionsHidden }, id),
+  ).length;
   const allHidden = hiddenCount === parents.length;
 
   return (
@@ -236,7 +254,14 @@ function MergePanel() {
         <button className="primary" disabled={busy || selection.length < 2} onClick={() => setOpen((v) => !v)}>
           統合…
         </button>
-        <button onClick={() => (setOpen(false), clearMergeSelection())}>選択解除</button>
+        <button
+          onClick={() => {
+            setOpen(false);
+            clearMergeSelection();
+          }}
+        >
+          選択解除
+        </button>
       </div>
       {selection.length < 2 && <div className="merge-panel-note">2つ以上の枝を選んでください</div>}
       {open && selection.length >= 2 && (
@@ -302,6 +327,7 @@ function Flow() {
 
   // 選択ノードを中央へ（会話を開いた直後は読める倍率に戻す）
   const lastConversation = useRef<string | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 選択が変わったときだけ動かしたい（ノードの再配置では動かさない）
   useEffect(() => {
     const n = flowNodes.find((f) => f.id === selectedId);
     if (!n) return;
@@ -311,7 +337,6 @@ function Flow() {
       zoom: opened ? 0.9 : getZoom(),
       duration: opened ? 0 : 300,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, currentId]);
 
   return (

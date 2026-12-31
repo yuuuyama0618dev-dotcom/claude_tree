@@ -1,10 +1,10 @@
+import type { TreeNode } from '@claude-tree/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import type { TreeNode } from '@claude-tree/shared';
-import { useStore } from '../store';
-import { childrenOf, displaySummary, pathTo, siblingsOf } from '../lib/tree';
 import { saveMarkdown, toFileName } from '../lib/markdown';
+import { childrenOf, displaySummary, pathTo, siblingsOf } from '../lib/tree';
+import { useStore } from '../store';
 
 /** Ctrl/⌘+Enter で送信する入力欄（IME 変換中の Enter を誤送信しないため） */
 function Composer({
@@ -99,7 +99,9 @@ function Message({ node, siblings }: { node: TreeNode; siblings: TreeNode[] }) {
   return (
     <div className={`message role-${node.role}`}>
       <div className="message-header">
-        <span className="message-role">{node.sources ? '統合リクエスト' : node.role === 'user' ? 'あなた' : 'Claude'}</span>
+        <span className="message-role">
+          {node.sources ? '統合リクエスト' : node.role === 'user' ? 'あなた' : 'Claude'}
+        </span>
         {node.model && <span className="message-model">{node.model}</span>}
         <SiblingSwitcher node={node} siblings={siblings} />
         <span className="message-actions">
@@ -181,6 +183,7 @@ export function ChatView() {
   const options = last ? (children.get(last.id) ?? []).filter((n) => n.role === 'option') : [];
   const parentForNew = last?.id ?? null;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 依存配列は「スクロールのきっかけ」として指定している
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: 'end' });
   }, [selectedId, path.length, last && streaming[last.id]]);
@@ -193,9 +196,7 @@ export function ChatView() {
           <Message key={n.id} node={n} siblings={siblingsOf(children, n)} />
         ))}
         {last && children.get(last.id)?.some((n) => n.role !== 'option') && (
-          <div className="branch-note">
-            このノードの先には続きがあります。ここで送信すると新しい分岐になります。
-          </div>
+          <div className="branch-note">このノードの先には続きがあります。ここで送信すると新しい分岐になります。</div>
         )}
         {options.length > 0 && (
           <div className="options">
